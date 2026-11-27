@@ -13,11 +13,8 @@ const { v4: uuidv4 } = require("uuid");
 
 const app = express();
 
-// =========================================================
-// PORTA
-// =========================================================
+const PORT = 3000;
 
-const PORT = process.env.PORT || 3000;
 
 // =========================================================
 // CONFIGURAÇÕES
@@ -28,275 +25,265 @@ app.use(cors());
 app.use(express.json());
 
 app.use(
-    express.urlencoded({
-        extended: true
-    })
+  express.urlencoded({
+    extended: true
+  })
 );
+
 
 // =========================================================
 // FRONTEND
 // =========================================================
 
-const FRONTEND_FOLDER = path.join(
-    __dirname,
-    "../frontend"
+app.use(
+  express.static(
+    path.join(__dirname, "../frontend")
+  )
 );
 
-if (fs.existsSync(FRONTEND_FOLDER)) {
-    app.use(
-        express.static(FRONTEND_FOLDER)
-    );
-}
 
 // =========================================================
 // UPLOADS
 // =========================================================
 
-const UPLOAD_FOLDER = path.join(
+const UPLOAD_FOLDER =
+  path.join(
     __dirname,
     "uploads"
-);
+  );
 
 if (!fs.existsSync(UPLOAD_FOLDER)) {
-    fs.mkdirSync(
-        UPLOAD_FOLDER,
-        {
-            recursive: true
-        }
-    );
+
+  fs.mkdirSync(
+    UPLOAD_FOLDER,
+    {
+      recursive: true
+    }
+  );
+
 }
 
 app.use(
-    "/uploads",
-    express.static(UPLOAD_FOLDER)
+  "/uploads",
+  express.static(UPLOAD_FOLDER)
 );
+
 
 // =========================================================
 // MULTER
 // =========================================================
 
-const storage = multer.diskStorage({
+const storage =
+  multer.diskStorage({
 
-    destination: (req, file, cb) => {
+    destination:
+      (req, file, cb) => {
 
         cb(
-            null,
-            UPLOAD_FOLDER
+          null,
+          UPLOAD_FOLDER
         );
 
-    },
+      },
 
-    filename: (req, file, cb) => {
+    filename:
+      (req, file, cb) => {
 
         const extensao =
-            path.extname(
-                file.originalname
-            );
+          path.extname(
+            file.originalname
+          );
 
         const nome =
-            Date.now() +
-            "-" +
-            Math.floor(
-                Math.random() * 99999
-            ) +
-            extensao;
+          Date.now() +
+          "-" +
+          Math.floor(
+            Math.random() *
+            99999
+          ) +
+          extensao;
 
         cb(
-            null,
-            nome
+          null,
+          nome
         );
 
-    }
+      }
 
-});
+  });
 
-const upload = multer({
+
+const upload =
+  multer({
 
     storage,
 
     limits: {
-
-        fileSize:
-            5 * 1024 * 1024
-
+      fileSize:
+        5 * 1024 * 1024
     },
 
-    fileFilter: (req, file, cb) => {
+    fileFilter:
+      (req, file, cb) => {
 
         const permitidos = [
-
-            "image/png",
-            "image/jpeg",
-            "image/jpg",
-            "image/webp"
-
+          "image/png",
+          "image/jpeg",
+          "image/jpg",
+          "image/webp"
         ];
 
         if (
-            permitidos.includes(
-                file.mimetype
-            )
+          permitidos.includes(
+            file.mimetype
+          )
         ) {
 
-            cb(
-                null,
-                true
-            );
+          cb(
+            null,
+            true
+          );
 
         } else {
 
-            cb(
-                new Error(
-                    "Formato de imagem inválido. Use PNG, JPG, JPEG ou WEBP."
-                )
-            );
+          cb(
+            new Error(
+              "Formato de imagem inválido."
+            )
+          );
 
         }
 
-    }
+      }
 
-});
+  });
+
 
 // =========================================================
 // BANCO DE DADOS
 // =========================================================
 
-const DB_FILE = path.join(
+const DB_FILE =
+  path.join(
     __dirname,
     "db.json"
-);
+  );
+
 
 function criarBanco() {
 
-    if (!fs.existsSync(DB_FILE)) {
-
-        const bancoInicial = {
-
-            usuarios: [],
-
-            pacientes: [],
-
-            triagens: [],
-
-            consultas: [],
-
-            historico: [],
-
-            medicamentos: [
-
-                "Dipirona",
-                "Paracetamol",
-                "Ibuprofeno",
-                "Amoxicilina",
-                "Omeprazol",
-                "Loratadina"
-
-            ]
-
-        };
-
-        fs.writeFileSync(
-            DB_FILE,
-            JSON.stringify(
-                bancoInicial,
-                null,
-                4
-            )
-        );
-
-    }
-
-}
-
-criarBanco();
-
-// =========================================================
-// LER BANCO
-// =========================================================
-
-function readDB() {
-
-    try {
-
-        const dados =
-            fs.readFileSync(
-                DB_FILE,
-                "utf8"
-            );
-
-        const db =
-            JSON.parse(
-                dados
-            );
-
-        db.usuarios =
-            Array.isArray(db.usuarios)
-                ? db.usuarios
-                : [];
-
-        db.pacientes =
-            Array.isArray(db.pacientes)
-                ? db.pacientes
-                : [];
-
-        db.triagens =
-            Array.isArray(db.triagens)
-                ? db.triagens
-                : [];
-
-        db.consultas =
-            Array.isArray(db.consultas)
-                ? db.consultas
-                : [];
-
-        db.historico =
-            Array.isArray(db.historico)
-                ? db.historico
-                : [];
-
-        db.medicamentos =
-            Array.isArray(db.medicamentos)
-                ? db.medicamentos
-                : [];
-
-        return db;
-
-    }
-
-    catch (erro) {
-
-        console.error(
-            "ERRO AO LER BANCO:",
-            erro
-        );
-
-        throw new Error(
-            "Não foi possível ler o banco de dados."
-        );
-
-    }
-
-}
-
-// =========================================================
-// ESCREVER BANCO
-// =========================================================
-
-function writeDB(db) {
+  if (
+    !fs.existsSync(
+      DB_FILE
+    )
+  ) {
 
     fs.writeFileSync(
 
-        DB_FILE,
+      DB_FILE,
 
-        JSON.stringify(
-            db,
-            null,
-            4
-        )
+      JSON.stringify(
+
+        {
+
+          usuarios: [],
+
+          pacientes: [],
+
+          triagens: [],
+
+          consultas: [],
+
+          historico: [],
+
+          medicamentos: [
+
+            "Dipirona",
+
+            "Paracetamol",
+
+            "Ibuprofeno",
+
+            "Amoxicilina",
+
+            "Omeprazol",
+
+            "Loratadina"
+
+          ]
+
+        },
+
+        null,
+
+        4
+
+      )
 
     );
 
+  }
+
 }
+
+
+criarBanco();
+
+
+function readDB() {
+
+  const dados =
+    fs.readFileSync(
+      DB_FILE,
+      "utf8"
+    );
+
+  const db =
+    JSON.parse(
+      dados
+    );
+
+  db.usuarios =
+    db.usuarios || [];
+
+  db.pacientes =
+    db.pacientes || [];
+
+  db.triagens =
+    db.triagens || [];
+
+  db.consultas =
+    db.consultas || [];
+
+  db.historico =
+    db.historico || [];
+
+  db.medicamentos =
+    db.medicamentos || [];
+
+  return db;
+
+}
+
+
+function writeDB(
+  db
+) {
+
+  fs.writeFileSync(
+
+    DB_FILE,
+
+    JSON.stringify(
+      db,
+      null,
+      4
+    )
+
+  );
+
+}
+
 
 // =========================================================
 // FUNÇÕES AUXILIARES
@@ -304,198 +291,131 @@ function writeDB(db) {
 
 function gerarProntuario() {
 
-    return uuidv4()
-        .replace(
-            /-/g,
-            ""
-        )
-        .substring(
-            0,
-            8
-        )
-        .toUpperCase();
+  return uuidv4()
+    .replace(
+      /-/g,
+      ""
+    )
+    .substring(
+      0,
+      8
+    )
+    .toUpperCase();
 
 }
+
 
 function agora() {
 
-    return new Date()
-        .toLocaleString(
-            "pt-BR"
-        );
+  return new Date()
+    .toLocaleString(
+      "pt-BR"
+    );
 
 }
 
-function normalizarCPF(cpf) {
 
-    return String(
-        cpf || ""
-    )
-        .replace(
-            /\D/g,
-            ""
-        );
-
-}
-
-// =========================================================
-// HISTÓRICO
-// =========================================================
-
-function registrarHistorico(
-    acao,
-    usuario
+function normalizarCPF(
+  cpf
 ) {
 
-    try {
-
-        const db =
-            readDB();
-
-        db.historico.push({
-
-            id:
-                Date.now(),
-
-            acao:
-                acao,
-
-            usuario:
-                usuario ||
-                "sistema",
-
-            data:
-                agora()
-
-        });
-
-        writeDB(
-            db
-        );
-
-    }
-
-    catch (erro) {
-
-        console.error(
-            "ERRO AO REGISTRAR HISTÓRICO:",
-            erro
-        );
-
-    }
+  return String(
+    cpf || ""
+  )
+    .replace(
+      /\D/g,
+      ""
+    );
 
 }
+
+
+function registrarHistorico(
+  acao,
+  usuario
+) {
+
+  const db =
+    readDB();
+
+  db.historico.push({
+
+    id:
+      Date.now(),
+
+    acao:
+
+      acao,
+
+    usuario:
+      usuario ||
+      "sistema",
+
+    data:
+      agora()
+
+  });
+
+  writeDB(
+    db
+  );
+
+}
+
 
 // =========================================================
 // SEGURANÇA
 // =========================================================
 
-async function criarSenha(senha) {
+async function criarSenha(
+  senha
+) {
 
-    return await bcrypt.hash(
-        senha,
-        10
-    );
-
-}
-
-// =========================================================
-// OBTER TIPO DO USUÁRIO
-// =========================================================
-
-function obterTipoUsuario(req) {
-
-    return (
-
-        req.headers.tipo ||
-
-        req.headers["x-tipo"] ||
-
-        req.body?.tipoUsuario ||
-
-        ""
-
-    )
-        .toString()
-        .trim()
-        .toLowerCase();
+  return await bcrypt.hash(
+    senha,
+    10
+  );
 
 }
 
-// =========================================================
-// OBTER USUÁRIO LOGADO
-// =========================================================
 
-function obterUsuario(req) {
+function verificarPermissao(
+  cargos
+) {
 
-    return (
+  return (
+    req,
+    res,
+    next
+  ) => {
 
-        req.headers.usuario ||
+    const tipo =
+      req.headers.tipo;
 
-        req.headers["x-usuario"] ||
+    if (
+      !tipo ||
+      !cargos.includes(
+        tipo
+      )
+    ) {
 
-        req.body?.usuario ||
+      return res
+        .status(403)
+        .json({
 
-        "sistema"
+          erro:
+            "Acesso negado para este usuário."
 
-    )
-        .toString()
-        .trim();
+        });
 
-}
+    }
 
-// =========================================================
-// PERMISSÕES
-// =========================================================
+    next();
 
-function verificarPermissao(cargos) {
-
-    return (
-        req,
-        res,
-        next
-    ) => {
-
-        const tipo =
-            obterTipoUsuario(req);
-
-        if (
-            !tipo ||
-            !cargos.includes(tipo)
-        ) {
-
-            console.log(
-                "ACESSO NEGADO:",
-                {
-                    tipo,
-                    rota: req.path,
-                    metodo: req.method,
-                    permitidos: cargos
-                }
-            );
-
-            return res
-                .status(403)
-                .json({
-
-                    erro:
-                        "Acesso negado para este usuário.",
-
-                    tipoRecebido:
-                        tipo || null,
-
-                    cargosPermitidos:
-                        cargos
-
-                });
-
-        }
-
-        next();
-
-    };
+  };
 
 }
+
 
 // =========================================================
 // ADMINISTRADOR INICIAL
@@ -503,2145 +423,1811 @@ function verificarPermissao(cargos) {
 
 async function criarAdministradorInicial() {
 
-    const db =
-        readDB();
+  const db =
+    readDB();
 
-    const existe =
-        db.usuarios.find(
+  const existe =
+    db.usuarios.find(
+      usuario =>
+        usuario.usuario ===
+        "admin"
+    );
 
-            usuario =>
-                usuario.usuario ===
-                "admin"
+  if (!existe) {
 
-        );
+    const senha =
+      await criarSenha(
+        "123"
+      );
 
-    if (!existe) {
+    db.usuarios.push({
 
-        const senha =
-            await criarSenha(
-                "123"
-            );
+      id:
+        Date.now(),
 
-        db.usuarios.push({
+      usuario:
+        "admin",
 
-            id:
-                Date.now(),
+      senha:
 
-            usuario:
-                "admin",
+        senha,
 
-            senha:
-                senha,
+      tipo:
+        "administrador",
 
-            tipo:
-                "administrador",
+      nome:
+        "Administrador",
 
-            nome:
-                "Administrador",
+      criadoEm:
+        agora()
 
-            criadoEm:
-                agora()
+    });
 
-        });
+    writeDB(
+      db
+    );
 
-        writeDB(
-            db
-        );
+    console.log(
+      "Administrador inicial criado."
+    );
 
-        console.log(
-            "Administrador inicial criado."
-        );
-
-    }
+  }
 
 }
 
-// =========================================================
-// ROTA PRINCIPAL
-// =========================================================
-
-app.get(
-    "/",
-    (req, res) => {
-
-        const indexPath =
-            path.join(
-                FRONTEND_FOLDER,
-                "index.html"
-            );
-
-        if (
-            fs.existsSync(
-                indexPath
-            )
-        ) {
-
-            return res.sendFile(
-                indexPath
-            );
-
-        }
-
-        res.json({
-
-            projeto:
-                "Sentinela2",
-
-            status:
-                "online",
-
-            porta:
-                PORT
-
-        });
-
-    }
-);
 
 // =========================================================
 // LOGIN
 // =========================================================
 
 app.post(
-    "/login",
-    async (
-        req,
-        res
-    ) => {
+  "/login",
+  async (
+    req,
+    res
+  ) => {
 
-        try {
+    try {
 
-            const {
-                usuario,
-                senha
-            } = req.body;
+      const {
+        usuario,
+        senha
+      } = req.body;
 
-            if (
-                !usuario ||
-                !senha
-            ) {
+      if (
+        !usuario ||
+        !senha
+      ) {
 
-                return res
-                    .status(400)
-                    .json({
+        return res
+          .status(400)
+          .json({
 
-                        erro:
-                            "Usuário e senha são obrigatórios."
+            erro:
+              "Usuário e senha são obrigatórios."
 
-                    });
+          });
 
-            }
+      }
 
-            const db =
-                readDB();
+      const db =
+        readDB();
 
-            const encontrado =
-                db.usuarios.find(
+      const encontrado =
+        db.usuarios.find(
+          u =>
+            u.usuario ===
+            usuario
+        );
 
-                    u =>
-                        u.usuario ===
-                        usuario
+      if (!encontrado) {
 
-                );
+        return res
+          .status(401)
+          .json({
 
-            if (!encontrado) {
+            erro:
+              "Usuário ou senha incorretos."
 
-                return res
-                    .status(401)
-                    .json({
+          });
 
-                        erro:
-                            "Usuário ou senha incorretos."
+      }
 
-                    });
+      let senhaCorreta =
+        false;
 
-            }
+      if (
+        encontrado.senha &&
+        encontrado.senha.startsWith(
+          "$2"
+        )
+      ) {
 
-            let senhaCorreta =
-                false;
+        senhaCorreta =
+          await bcrypt.compare(
+            senha,
+            encontrado.senha
+          );
 
-            if (
-                encontrado.senha &&
-                encontrado.senha.startsWith(
-                    "$2"
-                )
-            ) {
+      } else {
 
-                senhaCorreta =
-                    await bcrypt.compare(
+        senhaCorreta =
+          senha ===
+          encontrado.senha;
 
-                        senha,
+      }
 
-                        encontrado.senha
+      if (!senhaCorreta) {
 
-                    );
+        return res
+          .status(401)
+          .json({
 
-            }
+            erro:
+              "Usuário ou senha incorretos."
 
-            else {
+          });
 
-                senhaCorreta =
-                    senha ===
-                    encontrado.senha;
+      }
 
-            }
+      registrarHistorico(
 
-            if (!senhaCorreta) {
+        `Login realizado: ${usuario}`,
 
-                return res
-                    .status(401)
-                    .json({
+        usuario
 
-                        erro:
-                            "Usuário ou senha incorretos."
+      );
 
-                    });
+      res.json({
 
-            }
+        mensagem:
+          "Login realizado com sucesso.",
 
-            registrarHistorico(
+        usuario: {
 
-                `Login realizado: ${usuario}`,
+          id:
+            encontrado.id,
 
-                usuario
+          usuario:
+            encontrado.usuario,
 
-            );
+          tipo:
+            encontrado.tipo,
 
-            res.json({
-
-                mensagem:
-                    "Login realizado com sucesso.",
-
-                usuario: {
-
-                    id:
-                        encontrado.id,
-
-                    usuario:
-                        encontrado.usuario,
-
-                    tipo:
-                        encontrado.tipo,
-
-                    nome:
-                        encontrado.nome
-
-                }
-
-            });
+          nome:
+            encontrado.nome
 
         }
 
-        catch (erro) {
-
-            console.error(
-                "ERRO NO LOGIN:",
-                erro
-            );
-
-            res
-                .status(500)
-                .json({
-
-                    erro:
-                        "Erro interno no login."
-
-                });
-
-        }
+      });
 
     }
+
+    catch (erro) {
+
+      console.error(
+        "ERRO NO LOGIN:",
+        erro
+      );
+
+      res.status(500)
+        .json({
+
+          erro:
+            "Erro interno no login."
+
+        });
+
+    }
+
+  }
 );
+
 
 // =========================================================
 // USUÁRIOS
 // =========================================================
 
 app.post(
-    "/usuarios",
+  "/usuarios",
+  async (
+    req,
+    res
+  ) => {
 
-    verificarPermissao([
-        "administrador"
-    ]),
+    try {
 
-    async (
-        req,
-        res
-    ) => {
+      const {
+        usuario,
+        senha,
+        tipo,
+        nome
+      } = req.body;
 
-        try {
+      const tiposPermitidos = [
 
-            const {
-                usuario,
-                senha,
-                tipo,
-                nome
-            } = req.body;
+        "administrador",
 
-            const tiposPermitidos = [
+        "medico",
 
-                "administrador",
-                "medico",
-                "triagem",
-                "enfermeiro",
-                "atendimento",
-                "medicacoes"
+        "triagem",
 
-            ];
+        "atendimento",
 
-            if (
-                !usuario ||
-                !senha ||
-                !tipo ||
-                !nome
-            ) {
+        "medicacoes"
 
-                return res
-                    .status(400)
-                    .json({
+      ];
 
-                        erro:
-                            "Preencha todos os campos."
+      if (
+        !usuario ||
+        !senha ||
+        !tipo ||
+        !nome
+      ) {
 
-                    });
+        return res
+          .status(400)
+          .json({
 
-            }
+            erro:
+              "Preencha todos os campos."
 
-            if (
-                !tiposPermitidos.includes(
-                    tipo
-                )
-            ) {
+          });
 
-                return res
-                    .status(400)
-                    .json({
+      }
 
-                        erro:
-                            "Tipo de usuário inválido."
+      if (
+        !tiposPermitidos.includes(
+          tipo
+        )
+      ) {
 
-                    });
+        return res
+          .status(400)
+          .json({
 
-            }
+            erro:
+              "Tipo de usuário inválido."
 
-            const db =
-                readDB();
+          });
 
-            const existe =
-                db.usuarios.find(
+      }
 
-                    u =>
-                        u.usuario ===
-                        usuario
+      const db =
+        readDB();
 
-                );
+      const existe =
+        db.usuarios.find(
+          u =>
+            u.usuario ===
+            usuario
+        );
 
-            if (existe) {
+      if (existe) {
 
-                return res
-                    .status(400)
-                    .json({
+        return res
+          .status(400)
+          .json({
 
-                        erro:
-                            "Usuário já existe."
+            erro:
+              "Usuário já existe."
 
-                    });
+          });
 
-            }
+      }
 
-            const novoUsuario = {
+      const novoUsuario = {
 
-                id:
-                    Date.now(),
+        id:
+          Date.now(),
 
-                usuario:
-                    usuario,
+        usuario,
 
-                senha:
-                    await criarSenha(
-                        senha
-                    ),
+        senha:
+          await criarSenha(
+            senha
+          ),
 
-                tipo:
-                    tipo,
+        tipo,
 
-                nome:
-                    nome,
+        nome,
 
-                criadoEm:
-                    agora()
+        criadoEm:
+          agora()
 
-            };
+      };
 
-            db.usuarios.push(
-                novoUsuario
-            );
+      db.usuarios.push(
+        novoUsuario
+      );
 
-            writeDB(
-                db
-            );
+      writeDB(
+        db
+      );
 
-            registrarHistorico(
+      res.status(201)
+        .json({
 
-                `Usuário criado: ${usuario}`,
+          mensagem:
+            "Usuário criado com sucesso.",
 
-                obterUsuario(req)
+          usuario: {
 
-            );
+            id:
+              novoUsuario.id,
 
-            res
-                .status(201)
-                .json({
+            usuario:
+              novoUsuario.usuario,
 
-                    mensagem:
-                        "Usuário criado com sucesso.",
+            tipo:
+              novoUsuario.tipo,
 
-                    usuario: {
+            nome:
+              novoUsuario.nome
 
-                        id:
-                            novoUsuario.id,
+          }
 
-                        usuario:
-                            novoUsuario.usuario,
-
-                        tipo:
-                            novoUsuario.tipo,
-
-                        nome:
-                            novoUsuario.nome
-
-                    }
-
-                });
-
-        }
-
-        catch (erro) {
-
-            console.error(
-                "ERRO AO CRIAR USUÁRIO:",
-                erro
-            );
-
-            res
-                .status(500)
-                .json({
-
-                    erro:
-                        "Erro ao criar usuário."
-
-                });
-
-        }
+        });
 
     }
+
+    catch (erro) {
+
+      console.error(
+        erro
+      );
+
+      res.status(500)
+        .json({
+
+          erro:
+            "Erro ao criar usuário."
+
+        });
+
+    }
+
+  }
 );
 
+
 // =========================================================
-// CADASTRO INICIAL DO PACIENTE
+// PACIENTES
 // =========================================================
+
+// Cadastro inicial
+// Somente atendimento
 
 app.post(
+  "/recepcao",
+  verificarPermissao([
+    "administrador",
+    "atendimento"
+  ]),
+  upload.single("foto"),
+  (
+    req,
+    res
+  ) => {
 
-    "/recepcao",
+    try {
 
-    verificarPermissao([
-        "administrador",
-        "atendimento"
-    ]),
+      const db =
+        readDB();
 
-    upload.single("foto"),
+      const {
+        nome,
+        cpf,
+        tipo,
+        dataNascimento,
+        telefone,
+        sexo,
+        endereco
+      } = req.body;
 
-    (
-        req,
-        res
-    ) => {
+      if (
+        !nome ||
+        !cpf ||
+        !tipo
+      ) {
 
-        try {
+        return res
+          .status(400)
+          .json({
 
-            const db =
-                readDB();
+            erro:
+              "Preencha todos os campos obrigatórios."
 
-            const {
-                nome,
-                cpf,
-                tipo,
-                dataNascimento,
-                telefone,
-                sexo,
-                endereco
-            } = req.body;
+          });
 
-            if (
-                !nome ||
-                !cpf ||
-                !tipo
-            ) {
+      }
 
-                return res
-                    .status(400)
-                    .json({
+      const cpfNormalizado =
+        normalizarCPF(
+          cpf
+        );
 
-                        erro:
-                            "Preencha todos os campos obrigatórios."
+      const existe =
+        db.pacientes.find(
 
-                    });
+          p =>
+            normalizarCPF(
+              p.cpf
+            ) ===
+            cpfNormalizado
 
-            }
+        );
 
-            const cpfNormalizado =
-                normalizarCPF(
-                    cpf
-                );
+      if (existe) {
 
-            if (
-                cpfNormalizado.length !==
-                11
-            ) {
+        return res
+          .status(400)
+          .json({
 
-                return res
-                    .status(400)
-                    .json({
+            erro:
+              "CPF já cadastrado."
 
-                        erro:
-                            "CPF inválido."
+          });
 
-                    });
+      }
 
-            }
+      const paciente = {
 
-            const existe =
-                db.pacientes.find(
+        id:
+          Date.now(),
 
-                    p =>
-                        normalizarCPF(
-                            p.cpf
-                        ) ===
-                        cpfNormalizado
+        prontuario:
+          gerarProntuario(),
 
-                );
+        nome,
 
-            if (existe) {
+        cpf:
+          cpfNormalizado,
 
-                return res
-                    .status(400)
-                    .json({
+        tipo,
 
-                        erro:
-                            "CPF já cadastrado."
+        dataNascimento:
+          dataNascimento ||
+          "",
 
-                    });
+        telefone:
+          telefone ||
+          "",
 
-            }
+        sexo:
+          sexo ||
+          "",
 
-            const paciente = {
+        endereco:
+          endereco ||
+          "",
 
-                id:
-                    Date.now(),
+        foto:
+          req.file
+            ? req.file.filename
+            : "",
 
-                prontuario:
-                    gerarProntuario(),
+        status:
+          "aguardando_triagem",
 
-                nome:
-                    nome,
+        triagemId:
+          null,
 
-                cpf:
-                    cpfNormalizado,
+        criadoEm:
+          agora()
 
-                tipo:
-                    tipo,
+      };
 
-                dataNascimento:
-                    dataNascimento || "",
+      db.pacientes.push(
+        paciente
+      );
 
-                telefone:
-                    telefone || "",
+      writeDB(
+        db
+      );
 
-                sexo:
-                    sexo || "",
+      registrarHistorico(
 
-                endereco:
-                    endereco || "",
+        `Paciente cadastrado: ${nome}`,
 
-                foto:
-                    req.file
-                        ? req.file.filename
-                        : "",
+        req.headers.usuario ||
+        "sistema"
 
-                status:
-                    "aguardando_triagem",
+      );
 
-                triagemId:
-                    null,
+      res.status(201)
+        .json({
 
-                criadoEm:
-                    agora()
+          mensagem:
+            "Paciente cadastrado com sucesso.",
 
-            };
+          paciente
 
-            db.pacientes.push(
-                paciente
-            );
-
-            writeDB(
-                db
-            );
-
-            registrarHistorico(
-
-                `Paciente cadastrado: ${nome}`,
-
-                obterUsuario(req)
-
-            );
-
-            res
-                .status(201)
-                .json({
-
-                    mensagem:
-                        "Paciente cadastrado com sucesso.",
-
-                    paciente
-
-                });
-
-        }
-
-        catch (erro) {
-
-            console.error(
-                "ERRO AO CADASTRAR PACIENTE:",
-                erro
-            );
-
-            res
-                .status(500)
-                .json({
-
-                    erro:
-                        "Erro ao cadastrar paciente."
-
-                });
-
-        }
+        });
 
     }
 
+    catch (erro) {
+
+      console.error(
+        erro
+      );
+
+      res.status(500)
+        .json({
+
+          erro:
+            "Erro ao cadastrar paciente."
+
+        });
+
+    }
+
+  }
 );
+
 
 // =========================================================
 // LISTAR PACIENTES
-// CORRIGIDO PARA ENFERMEIRO / TRIAGEM
+// SOMENTE ATENDIMENTO
 // =========================================================
 
 app.get(
+  "/pacientes",
+  verificarPermissao([
+    "administrador",
+    "atendimento"
+  ]),
+  (
+    req,
+    res
+  ) => {
 
-    "/pacientes",
+    const db =
+      readDB();
 
-    verificarPermissao([
+    res.json(
+      db.pacientes
+    );
 
-        "administrador",
-        "atendimento",
-        "triagem",
-        "enfermeiro",
-        "medico"
-
-    ]),
-
-    (
-        req,
-        res
-    ) => {
-
-        try {
-
-            const db =
-                readDB();
-
-            res.json(
-                db.pacientes
-            );
-
-        }
-
-        catch (erro) {
-
-            console.error(
-                "ERRO AO LISTAR PACIENTES:",
-                erro
-            );
-
-            res
-                .status(500)
-                .json({
-
-                    erro:
-                        "Erro ao carregar pacientes."
-
-                });
-
-        }
-
-    }
-
+  }
 );
 
-// =========================================================
-// TRIAGEM
-// =========================================================
-
-app.post(
-
-    "/triagem",
-
-    verificarPermissao([
-
-        "administrador",
-        "triagem",
-        "enfermeiro"
-
-    ]),
-
-    (
-        req,
-        res
-    ) => {
-
-        try {
-
-            const db =
-                readDB();
-
-            const {
-
-                pacienteId,
-                nome,
-                sintoma,
-                sintomas,
-                temperatura,
-                alergia,
-                observacao,
-                observacoes,
-                pressao,
-                frequenciaCardiaca,
-                batimentos,
-                saturacao
-
-            } = req.body;
-
-            const sintomaFinal =
-                sintoma ||
-                sintomas ||
-                "";
-
-            if (
-                !nome ||
-                !sintomaFinal
-            ) {
-
-                return res
-                    .status(400)
-                    .json({
-
-                        erro:
-                            "Preencha o nome e o sintoma."
-
-                    });
-
-            }
-
-            let paciente =
-                null;
-
-            if (
-                pacienteId
-            ) {
-
-                paciente =
-                    db.pacientes.find(
-
-                        p =>
-                            p.id ==
-                            pacienteId
-
-                    );
-
-                if (!paciente) {
-
-                    return res
-                        .status(404)
-                        .json({
-
-                            erro:
-                                "Paciente não encontrado."
-
-                        });
-
-                }
-
-            }
-
-            else {
-
-                paciente =
-                    db.pacientes.find(
-
-                        p =>
-                            String(
-                                p.nome
-                            )
-                                .toLowerCase()
-                                .trim() ===
-                            String(
-                                nome
-                            )
-                                .toLowerCase()
-                                .trim() &&
-                            (
-                                p.status ===
-                                "aguardando_triagem" ||
-                                p.status ===
-                                "triagem"
-                            )
-
-                    );
-
-            }
-
-            let temperaturaNumero =
-                null;
-
-            if (
-                temperatura !== undefined &&
-                temperatura !== ""
-            ) {
-
-                temperaturaNumero =
-                    Number(
-                        temperatura
-                    );
-
-                if (
-                    Number.isNaN(
-                        temperaturaNumero
-                    )
-                ) {
-
-                    return res
-                        .status(400)
-                        .json({
-
-                            erro:
-                                "Temperatura inválida."
-
-                        });
-
-                }
-
-            }
-
-            const sintomaNormalizado =
-                String(
-                    sintomaFinal
-                )
-                    .toLowerCase()
-                    .trim();
-
-            let risco =
-                "verde";
-
-            if (
-                temperaturaNumero !== null &&
-                temperaturaNumero >= 39
-            ) {
-
-                risco =
-                    "vermelho";
-
-            }
-
-            else if (
-
-                [
-
-                    "infarto",
-                    "avc",
-                    "hemorragia",
-                    "convulsao",
-                    "convulsão",
-                    "falta_ar_grave"
-
-                ].includes(
-                    sintomaNormalizado
-                )
-
-            ) {
-
-                risco =
-                    "vermelho";
-
-            }
-
-            else if (
-
-                [
-
-                    "febre",
-                    "vomito",
-                    "vômito",
-                    "diarreia",
-                    "falta_ar_moderada"
-
-                ].includes(
-                    sintomaNormalizado
-                )
-
-            ) {
-
-                risco =
-                    "amarelo";
-
-            }
-
-            const triagem = {
-
-                id:
-                    Date.now(),
-
-                pacienteId:
-                    paciente
-                        ? paciente.id
-                        : null,
-
-                nome:
-                    paciente
-                        ? paciente.nome
-                        : nome,
-
-                sintoma:
-                    sintomaFinal,
-
-                sintomas:
-                    sintomaFinal,
-
-                temperatura:
-                    temperaturaNumero,
-
-                alergia:
-                    alergia || "",
-
-                observacao:
-                    observacao ||
-                    observacoes ||
-                    "",
-
-                pressao:
-                    pressao || "",
-
-                frequenciaCardiaca:
-                    frequenciaCardiaca ||
-                    batimentos ||
-                    "",
-
-                saturacao:
-                    saturacao || "",
-
-                risco:
-                    risco,
-
-                status:
-                    "aguardando_atendimento",
-
-                criadoEm:
-                    agora()
-
-            };
-
-            db.triagens.push(
-                triagem
-            );
-
-            if (
-                paciente
-            ) {
-
-                paciente.triagemId =
-                    triagem.id;
-
-                paciente.status =
-                    "aguardando_atendimento";
-
-                paciente.atualizadoEm =
-                    agora();
-
-            }
-
-            writeDB(
-                db
-            );
-
-            registrarHistorico(
-
-                `Triagem realizada: ${triagem.nome} - risco ${risco}`,
-
-                obterUsuario(req)
-
-            );
-
-            res
-                .status(201)
-                .json({
-
-                    mensagem:
-                        "Triagem salva e enviada para o atendimento.",
-
-                    triagem
-
-                });
-
-        }
-
-        catch (erro) {
-
-            console.error(
-                "ERRO AO SALVAR TRIAGEM:",
-                erro
-            );
-
-            res
-                .status(500)
-                .json({
-
-                    erro:
-                        "Erro ao salvar triagem."
-
-                });
-
-        }
-
-    }
-
-);
 
 // =========================================================
 // FILA DA TRIAGEM
+// SOMENTE TRIAGEM
 // =========================================================
 
 app.get(
+  "/triagem/pacientes",
+  verificarPermissao([
+    "administrador",
+    "triagem"
+  ]),
+  (
+    req,
+    res
+  ) => {
 
-    "/triagem/pacientes",
+    const db =
+      readDB();
 
-    verificarPermissao([
+    const pacientes =
+      db.pacientes.filter(
 
-        "administrador",
-        "triagem",
-        "enfermeiro"
+        p =>
+          p.status ===
+          "aguardando_triagem"
 
-    ]),
+      );
 
-    (
-        req,
-        res
-    ) => {
+    res.json(
+      pacientes
+    );
 
-        try {
+  }
+);
 
-            const db =
-                readDB();
+// =========================================================
+// SALVAR TRIAGEM
+// =========================================================
 
-            const pacientes =
-                db.pacientes.filter(
+app.post(
+  "/triagem",
 
-                    p =>
+  verificarPermissao([
+    "administrador",
+    "triagem",
+    "enfermeiro"
+  ]),
 
-                        p.status ===
-                        "aguardando_triagem"
+  (
+    req,
+    res
+  ) => {
 
-                );
+    try {
 
-            res.json(
-                pacientes
-            );
+      const db =
+        readDB();
 
-        }
 
-        catch (erro) {
+      if (!db.triagens) {
 
-            console.error(
-                "ERRO NA FILA DA TRIAGEM:",
-                erro
-            );
+        db.triagens = [];
 
-            res
-                .status(500)
-                .json({
+      }
 
-                    erro:
-                        "Erro ao carregar fila da triagem."
 
-                });
+      const {
 
-        }
+        pacienteId,
+        nome,
+        sintoma,
+        sintomas,
+        temperatura,
+        alergia,
+        observacao,
+        observacoes,
+        pressao,
+        frequenciaCardiaca,
+        batimentos,
+        saturacao
+
+      } = req.body;
+
+
+      const sintomaFinal =
+        sintoma ||
+        sintomas ||
+        "";
+
+      let paciente = null;
+
+
+      if (
+        !nome ||
+        !sintomaFinal
+      ) {
+
+        return res
+          .status(400)
+          .json({
+
+            erro:
+              "Preencha o nome e o sintoma."
+
+          });
+
+      }
+      if (pacienteId) {
+        paciente = db.pacientes.find(
+          p => String(p.id) === String(pacienteId)
+        );
+      } else {
+        const nomeNormalizado = String(nome)
+          .toLowerCase()
+          .trim();
+
+        paciente = db.pacientes.find(
+          p =>
+            p.status === "aguardando_triagem" &&
+            String(p.nome).toLowerCase().trim() === nomeNormalizado
+        );
+      }
+
+      if (!paciente) {
+        return res.status(404).json({
+          erro: "Paciente não encontrado na fila da triagem. Confira se ele foi cadastrado na recepção."
+        });
+      }
+
+
+      let temperaturaNumero =
+      null;
+
+
+    if (
+      temperatura !== undefined &&
+      temperatura !== ""
+    ) {
+
+      temperaturaNumero =
+        Number(
+          temperatura
+        );
+
+
+      if (
+        Number.isNaN(
+          temperaturaNumero
+        )
+      ) {
+
+        return res
+          .status(400)
+          .json({
+
+            erro:
+              "Temperatura inválida."
+
+          });
+
+      }
 
     }
 
-);
+
+    const sintomaNormalizado =
+      String(
+        sintomaFinal
+      )
+        .toLowerCase()
+        .trim();
+
+
+    let risco =
+      "verde";
+
+
+    if (
+      temperaturaNumero !== null &&
+      temperaturaNumero >= 39
+    ) {
+
+      risco =
+        "vermelho";
+
+    }
+
+
+    else if (
+
+      [
+        "infarto",
+        "avc",
+        "hemorragia",
+        "convulsao",
+        "convulsão",
+        "falta_ar_grave"
+
+      ].includes(
+        sintomaNormalizado
+      )
+
+    ) {
+
+      risco =
+        "vermelho";
+
+    }
+
+
+    else if (
+
+      [
+        "febre",
+        "vomito",
+        "vômito",
+        "diarreia",
+        "falta_ar_moderada"
+
+      ].includes(
+        sintomaNormalizado
+      )
+
+    ) {
+
+      risco =
+        "amarelo";
+
+    }
+
+
+    const triagem = {
+
+      id:
+        Date.now(),
+
+      pacienteId:
+        paciente
+          ? paciente.id
+          : null,
+
+      nome:
+        paciente
+          ? paciente.nome
+          : nome,
+
+      sintoma:
+        sintomaFinal,
+
+      sintomas:
+        sintomaFinal,
+
+      temperatura:
+        temperaturaNumero,
+
+      alergia:
+        alergia || "",
+
+      observacao:
+        observacao ||
+        observacoes ||
+        "",
+
+      pressao:
+        pressao || "",
+
+      frequenciaCardiaca:
+        frequenciaCardiaca ||
+        batimentos ||
+        "",
+
+      saturacao:
+        saturacao || "",
+
+      risco:
+
+        risco,
+
+      // IMPORTANTE:
+      // TRIAGEM -> ATENDIMENTO
+
+      status:
+        "aguardando_atendimento",
+
+      criadoEm:
+        agora()
+
+    };
+
+
+    db.triagens.push(
+      triagem
+    );
+
+
+    if (
+      paciente
+    ) {
+
+      paciente.triagemId =
+        triagem.id;
+
+      paciente.status =
+        "aguardando_atendimento";
+
+      paciente.atualizadoEm =
+        agora();
+
+    }
+
+
+    writeDB(db);
+
+
+    registrarHistorico(
+
+      `Triagem realizada: ${triagem.nome} - risco ${risco}`,
+
+      req.headers.usuario ||
+      "sistema"
+
+    );
+
+
+    res
+      .status(201)
+      .json({
+
+        mensagem:
+          "Triagem salva e enviada para o atendimento.",
+
+        triagem
+
+      });
+
+
+  } catch (erro) {
+
+    console.error(
+      "ERRO AO SALVAR TRIAGEM:",
+      erro
+    );
+
+
+    res
+      .status(500)
+      .json({
+
+        erro:
+          "Erro ao salvar triagem."
+
+      });
+
+  }
+
+    
+});
+
 
 // =========================================================
 // ATENDIMENTO
 // =========================================================
 
-app.get(
-
-    "/atendimento",
-
-    verificarPermissao([
-
-        "administrador",
-        "atendimento"
-
-    ]),
-
-    (
-        req,
-        res
-    ) => {
-
-        try {
-
-            const db =
-                readDB();
-
-            const fila =
-                db.triagens
-
-                    .filter(
-
-                        t =>
-                            t.status ===
-                            "aguardando_atendimento"
-
-                    )
-
-                    .map(
-
-                        triagem => {
-
-                            const paciente =
-                                db.pacientes.find(
-
-                                    p =>
-                                        p.id ==
-                                        triagem.pacienteId
-
-                                );
-
-                            return {
-
-                                ...triagem,
-
-                                paciente:
-                                    paciente ||
-                                    null
-
-                            };
-
-                        }
-
-                    )
-
-                    .sort(
-
-                        (
-                            a,
-                            b
-                        ) =>
-                            a.id - b.id
-
-                    );
-
-            res.json(
-                fila
-            );
-
-        }
-
-        catch (erro) {
-
-            console.error(
-                "ERRO NO ATENDIMENTO:",
-                erro
-            );
-
-            res
-                .status(500)
-                .json({
-
-                    erro:
-                        "Erro ao carregar atendimento."
-
-                });
-
-        }
-
-    }
-
-);
-
-// =========================================================
-// CONCLUIR ATENDIMENTO
-// =========================================================
-
-app.post(
-
-    "/atendimento",
-
-    verificarPermissao([
-
-        "administrador",
-        "atendimento"
-
-    ]),
-
-    upload.single("foto"),
-
-    (
-        req,
-        res
-    ) => {
-
-        try {
-
-            const db =
-                readDB();
-
-            const {
-
-                triagemId,
-                nome,
-                cpf,
-                tipo,
-                dataNascimento,
-                telefone,
-                sexo,
-                endereco
-
-            } = req.body;
-
-            let triagem =
-                null;
-
-            if (
-                triagemId
-            ) {
-
-                triagem =
-                    db.triagens.find(
-
-                        t =>
-                            t.id ==
-                            triagemId
-
-                    );
-
-            }
-
-            if (!triagem) {
-
-                triagem =
-                    db.triagens.find(
-
-                        t =>
-
-                            t.status ===
-                            "aguardando_atendimento"
-
-                            &&
-
-                            String(
-                                t.nome
-                            )
-                                .toLowerCase()
-                                .trim() ===
-
-                            String(
-                                nome
-                            )
-                                .toLowerCase()
-                                .trim()
-
-                    );
-
-            }
-
-            if (!triagem) {
-
-                return res
-                    .status(404)
-                    .json({
-
-                        erro:
-                            "Triagem não encontrada."
-
-                    });
-
-            }
-
-            if (
-                triagem.status !==
-                "aguardando_atendimento"
-            ) {
-
-                return res
-                    .status(400)
-                    .json({
-
-                        erro:
-                            "Esta triagem já foi processada."
-
-                    });
-
-            }
-
-            if (!cpf) {
-
-                return res
-                    .status(400)
-                    .json({
-
-                        erro:
-                            "Informe o CPF."
-
-                    });
-
-            }
-
-            const cpfNormalizado =
-                normalizarCPF(
-                    cpf
-                );
-
-            if (
-                cpfNormalizado.length !==
-                11
-            ) {
-
-                return res
-                    .status(400)
-                    .json({
-
-                        erro:
-                            "CPF inválido."
-
-                    });
-
-            }
-
-            let paciente =
-                db.pacientes.find(
-
-                    p =>
-                        normalizarCPF(
-                            p.cpf
-                        ) ===
-                        cpfNormalizado
-
-                );
-
-            if (paciente) {
-
-                paciente.nome =
-                    nome ||
-                    paciente.nome;
-
-                paciente.tipo =
-                    tipo ||
-                    paciente.tipo;
-
-                paciente.dataNascimento =
-                    dataNascimento ||
-                    paciente.dataNascimento;
-
-                paciente.telefone =
-                    telefone ||
-                    paciente.telefone;
-
-                paciente.sexo =
-                    sexo ||
-                    paciente.sexo;
-
-                paciente.endereco =
-                    endereco ||
-                    paciente.endereco;
-
-                if (
-                    req.file
-                ) {
-
-                    paciente.foto =
-                        req.file.filename;
-
-                }
-
-                paciente.triagemId =
-                    triagem.id;
-
-                paciente.status =
-                    "aguardando_medico";
-
-                paciente.atualizadoEm =
-                    agora();
-
-            }
-
-            else {
-
-                paciente = {
-
-                    id:
-                        Date.now(),
-
-                    prontuario:
-                        gerarProntuario(),
-
-                    nome:
-                        nome ||
-                        triagem.nome,
-
-                    cpf:
-                        cpfNormalizado,
-
-                    tipo:
-                        tipo ||
-                        "normal",
-
-                    dataNascimento:
-                        dataNascimento ||
-                        "",
-
-                    telefone:
-                        telefone ||
-                        "",
-
-                    sexo:
-                        sexo ||
-                        "",
-
-                    endereco:
-                        endereco ||
-                        "",
-
-                    foto:
-                        req.file
-                            ? req.file.filename
-                            : "",
-
-                    status:
-                        "aguardando_medico",
-
-                    triagemId:
-                        triagem.id,
-
-                    criadoEm:
-                        agora()
-
-                };
-
-                db.pacientes.push(
-                    paciente
-                );
-
-            }
-
-            triagem.pacienteId =
-                paciente.id;
-
-            triagem.nome =
-                paciente.nome;
-
-            triagem.status =
-                "aguardando_medico";
-
-            triagem.enviadoAoMedicoEm =
-                agora();
-
-            writeDB(
-                db
-            );
-
-            registrarHistorico(
-
-                `Atendimento concluído: ${paciente.nome} enviado ao médico`,
-
-                obterUsuario(req)
-
-            );
-
-            res
-                .status(201)
-                .json({
-
-                    mensagem:
-                        "Atendimento concluído. Paciente enviado ao médico.",
-
-                    paciente,
-
-                    triagem
-
-                });
-
-        }
-
-        catch (erro) {
-
-            console.error(
-                "ERRO AO CONCLUIR ATENDIMENTO:",
-                erro
-            );
-
-            res
-                .status(500)
-                .json({
-
-                    erro:
-                        "Erro ao concluir atendimento."
-
-                });
-
-        }
-
-    }
-
-);
-
-// =========================================================
-// FILA MÉDICA
-// =========================================================
+// Aqui chega somente o que foi processado pela triagem.
 
 app.get(
+  "/atendimento",
+  verificarPermissao([
+    "administrador",
+    "atendimento"
+  ]),
+  (
+    req,
+    res
+  ) => {
 
-    "/fila-medica",
+    const db =
+      readDB();
 
-    verificarPermissao([
+    const fila =
+      db.triagens
 
-        "administrador",
-        "medico"
+        .filter(
 
-    ]),
+          t =>
+            t.status ===
+            "aguardando_atendimento"
 
-    (
-        req,
-        res
-    ) => {
+        )
 
-        try {
+        .map(
 
-            const db =
-                readDB();
+          triagem => {
 
-            const fila =
-                db.pacientes
+            const paciente =
+              db.pacientes.find(
 
-                    .filter(
+                p =>
+                  p.id ==
+                  triagem.pacienteId
 
-                        paciente =>
-                            paciente.status ===
-                            "aguardando_medico"
+              );
 
-                    )
+            return {
 
-                    .map(
+              ...triagem,
 
-                        paciente => {
-
-                            const triagem =
-                                db.triagens.find(
-
-                                    t =>
-                                        t.id ==
-                                        paciente.triagemId
-
-                                ) || null;
-
-                            return {
-
-                                ...paciente,
-
-                                triagem:
-                                    triagem,
-
-                                sintomas:
-                                    triagem
-                                        ? (
-                                            triagem.sintomas ||
-                                            triagem.sintoma ||
-                                            ""
-                                        )
-                                        : "",
-
-                                temperatura:
-                                    triagem
-                                        ? triagem.temperatura
-                                        : null,
-
-                                alergia:
-                                    triagem
-                                        ? triagem.alergia
-                                        : "",
-
-                                observacao:
-                                    triagem
-                                        ? triagem.observacao
-                                        : "",
-
-                                pressao:
-                                    triagem
-                                        ? triagem.pressao
-                                        : "",
-
-                                frequenciaCardiaca:
-                                    triagem
-                                        ? triagem.frequenciaCardiaca
-                                        : "",
-
-                                saturacao:
-                                    triagem
-                                        ? triagem.saturacao
-                                        : "",
-
-                                risco:
-                                    triagem
-                                        ? triagem.risco
-                                        : ""
-
-                            };
-
-                        }
-
-                    )
-
-                    .sort(
-
-                        (
-                            a,
-                            b
-                        ) =>
-                            a.id - b.id
-
-                    );
-
-            res.json(
-                fila
-            );
-
-        }
-
-        catch (erro) {
-
-            console.error(
-                "ERRO NA FILA MÉDICA:",
-                erro
-            );
-
-            res
-                .status(500)
-                .json({
-
-                    erro:
-                        "Erro ao carregar fila médica."
-
-                });
-
-        }
-
-    }
-
-);
-
-// =========================================================
-// CONSULTA MÉDICA
-// =========================================================
-
-app.post(
-
-    "/consulta",
-
-    verificarPermissao([
-
-        "administrador",
-        "medico"
-
-    ]),
-
-    (
-        req,
-        res
-    ) => {
-
-        try {
-
-            const db =
-                readDB();
-
-            const {
-
-                pacienteId,
-                triagemId,
-                paciente: nomePaciente,
-                diagnostico,
-                medicacao,
-                obs
-
-            } = req.body;
-
-            if (
-                !diagnostico ||
-                !medicacao
-            ) {
-
-                return res
-                    .status(400)
-                    .json({
-
-                        erro:
-                            "Diagnóstico e medicação são obrigatórios."
-
-                    });
-
-            }
-
-            let paciente =
-                null;
-
-            if (
-                pacienteId
-            ) {
-
-                paciente =
-                    db.pacientes.find(
-
-                        p =>
-                            p.id ==
-                            pacienteId
-
-                    );
-
-            }
-
-            if (
-                !paciente &&
-                nomePaciente
-            ) {
-
-                paciente =
-                    db.pacientes.find(
-
-                        p =>
-                            p.nome ===
-                            nomePaciente
-
-                    );
-
-            }
-
-            if (!paciente) {
-
-                return res
-                    .status(404)
-                    .json({
-
-                        erro:
-                            "Paciente não encontrado."
-
-                    });
-
-            }
-
-            let triagem =
-                null;
-
-            if (
-                triagemId
-            ) {
-
-                triagem =
-                    db.triagens.find(
-
-                        t =>
-                            t.id ==
-                            triagemId
-
-                    );
-
-            }
-
-            if (
-                !triagem &&
-                paciente.triagemId
-            ) {
-
-                triagem =
-                    db.triagens.find(
-
-                        t =>
-                            t.id ==
-                            paciente.triagemId
-
-                    );
-
-            }
-
-            const consulta = {
-
-                id:
-                    Date.now(),
-
-                pacienteId:
-                    paciente.id,
-
-                paciente:
-                    paciente.nome,
-
-                prontuario:
-                    paciente.prontuario,
-
-                triagemId:
-                    triagem
-                        ? triagem.id
-                        : null,
-
-                diagnostico:
-                    diagnostico,
-
-                medicacao:
-                    medicacao,
-
-                obs:
-                    obs || "",
-
-                medico:
-                    obterUsuario(req),
-
-                criadoEm:
-                    agora()
+              paciente:
+                paciente ||
+                null
 
             };
 
-            db.consultas.push(
-                consulta
-            );
+          }
 
-            if (
-                triagem
-            ) {
+        )
 
-                triagem.status =
-                    "atendido";
+        .sort(
 
-                triagem.atendidoEm =
-                    agora();
+          (
+            a,
+            b
+          ) =>
+            a.id -
+            b.id
 
-            }
+        );
 
-            paciente.status =
-                "atendido";
+    res.json(
+      fila
+    );
 
-            paciente.atualizadoEm =
-                agora();
-
-            writeDB(
-                db
-            );
-
-            registrarHistorico(
-
-                `Consulta registrada: ${paciente.nome}`,
-
-                obterUsuario(req)
-
-            );
-
-            res
-                .status(201)
-                .json({
-
-                    mensagem:
-                        "Consulta salva com sucesso.",
-
-                    consulta
-
-                });
-
-        }
-
-        catch (erro) {
-
-            console.error(
-                "ERRO NA CONSULTA:",
-                erro
-            );
-
-            res
-                .status(500)
-                .json({
-
-                    erro:
-                        "Erro ao salvar consulta."
-
-                });
-
-        }
-
-    }
-
+  }
 );
 
+
 // =========================================================
-// LISTA DE MEDICAÇÕES
+// CONCLUIR ATENDIMENTO
+// ENVIA PARA O MÉDICO
 // =========================================================
 
-app.get(
+app.post(
+  "/atendimento",
+  verificarPermissao([
+    "administrador",
+    "atendimento"
+  ]),
+  upload.single("foto"),
+  (
+    req,
+    res
+  ) => {
 
-    "/lista-medicacoes",
+    try {
 
-    verificarPermissao([
+      const db =
+        readDB();
 
-        "administrador",
-        "medico",
-        "medicacoes"
+      const {
+        triagemId,
+        nome,
+        cpf,
+        tipo,
+        dataNascimento,
+        telefone,
+        sexo,
+        endereco
+      } = req.body;
 
-    ]),
+      let triagem =
+        null;
 
-    (
-        req,
-        res
-    ) => {
+      if (
+        triagemId
+      ) {
 
-        try {
+        triagem =
+          db.triagens.find(
 
-            const db =
-                readDB();
+            t =>
+              t.id ==
+              triagemId
 
-            res.json(
-                db.medicamentos
-            );
+          );
+
+      }
+
+      if (!triagem) {
+
+        triagem =
+          db.triagens.find(
+
+            t =>
+
+              t.status ===
+              "aguardando_atendimento" &&
+
+              String(
+                t.nome
+              )
+                .toLowerCase()
+                .trim() ===
+
+              String(
+                nome
+              )
+                .toLowerCase()
+                .trim()
+
+          );
+
+      }
+
+      if (!triagem) {
+
+        return res
+          .status(404)
+          .json({
+
+            erro:
+              "Triagem não encontrada."
+
+          });
+
+      }
+
+      if (
+        triagem.status !==
+        "aguardando_atendimento"
+      ) {
+
+        return res
+          .status(400)
+          .json({
+
+            erro:
+              "Esta triagem já foi processada."
+
+          });
+
+      }
+
+      if (
+        !cpf
+      ) {
+
+        return res
+          .status(400)
+          .json({
+
+            erro:
+              "Informe o CPF."
+
+          });
+
+      }
+
+      const cpfNormalizado =
+        normalizarCPF(
+          cpf
+        );
+
+      let paciente =
+        db.pacientes.find(
+
+          p =>
+            normalizarCPF(
+              p.cpf
+            ) ===
+            cpfNormalizado
+
+        );
+
+      if (
+        paciente
+      ) {
+
+        paciente.nome =
+          nome ||
+          paciente.nome;
+
+        paciente.tipo =
+          tipo ||
+          paciente.tipo;
+
+        paciente.dataNascimento =
+          dataNascimento ||
+          paciente.dataNascimento;
+
+        paciente.telefone =
+          telefone ||
+          paciente.telefone;
+
+        paciente.sexo =
+          sexo ||
+          paciente.sexo;
+
+        paciente.endereco =
+          endereco ||
+          paciente.endereco;
+
+        if (
+          req.file
+        ) {
+
+          paciente.foto =
+            req.file.filename;
 
         }
 
-        catch (erro) {
+        paciente.triagemId =
+          triagem.id;
 
-            console.error(
-                erro
-            );
+        paciente.status =
+          "aguardando_medico";
 
-            res
-                .status(500)
-                .json({
+        paciente.atualizadoEm =
+          agora();
 
-                    erro:
-                        "Erro ao carregar medicamentos."
+      }
 
-                });
+      else {
 
-        }
+        paciente = {
 
-    }
+          id:
+            Date.now(),
 
-);
+          prontuario:
+            gerarProntuario(),
 
-// =========================================================
-// PRESCRIÇÕES / CONSULTAS
-// =========================================================
+          nome:
+            nome ||
+            triagem.nome,
 
-app.get(
+          cpf:
+            cpfNormalizado,
 
-    "/medicacoes",
+          tipo:
+            tipo ||
+            "normal",
 
-    verificarPermissao([
+          dataNascimento:
+            dataNascimento ||
+            "",
 
-        "administrador",
-        "medicacoes"
+          telefone:
+            telefone ||
+            "",
 
-    ]),
+          sexo:
+            sexo ||
+            "",
 
-    (
-        req,
-        res
-    ) => {
+          endereco:
+            endereco ||
+            "",
 
-        try {
+          foto:
+            req.file
+              ? req.file.filename
+              : "",
 
-            const db =
-                readDB();
+          status:
+            "aguardando_medico",
 
-            res.json(
-                db.consultas || []
-            );
+          triagemId:
+            triagem.id,
 
-        }
+          criadoEm:
+            agora()
 
-        catch (erro) {
+        };
 
-            console.error(
-                erro
-            );
+        db.pacientes.push(
+          paciente
+        );
 
-            res
-                .status(500)
-                .json({
+      }
 
-                    erro:
-                        "Erro ao carregar medicações."
+      triagem.pacienteId =
+        paciente.id;
 
-                });
+      triagem.nome =
+        paciente.nome;
 
-        }
+      triagem.status =
+        "aguardando_medico";
 
-    }
+      triagem.enviadoAoMedicoEm =
+        agora();
 
-);
+      writeDB(
+        db
+      );
 
-// =========================================================
-// HISTÓRICO
-// =========================================================
+      registrarHistorico(
 
-app.get(
+        `Atendimento concluído: ${paciente.nome} enviado ao médico`,
 
-    "/historico",
+        req.headers.usuario ||
+        "sistema"
 
-    verificarPermissao([
-        "administrador"
-    ]),
+      );
 
-    (
-        req,
-        res
-    ) => {
+      res.status(201)
+        .json({
 
-        try {
+          mensagem:
+            "Atendimento concluído. Paciente enviado ao médico.",
 
-            const db =
-                readDB();
+          paciente,
 
-            res.json(
-                db.historico
-            );
-
-        }
-
-        catch (erro) {
-
-            console.error(
-                erro
-            );
-
-            res
-                .status(500)
-                .json({
-
-                    erro:
-                        "Erro ao carregar histórico."
-
-                });
-
-        }
-
-    }
-
-);
-
-// =========================================================
-// LIMPAR HISTÓRICO
-// =========================================================
-
-app.delete(
-
-    "/historico",
-
-    verificarPermissao([
-        "administrador"
-    ]),
-
-    (
-        req,
-        res
-    ) => {
-
-        try {
-
-            const db =
-                readDB();
-
-            db.historico =
-                [];
-
-            writeDB(
-                db
-            );
-
-            res.json({
-
-                mensagem:
-                    "Histórico limpo com sucesso."
-
-            });
-
-        }
-
-        catch (erro) {
-
-            console.error(
-                erro
-            );
-
-            res
-                .status(500)
-                .json({
-
-                    erro:
-                        "Erro ao limpar histórico."
-
-                });
-
-        }
-
-    }
-
-);
-
-// =========================================================
-// STATUS
-// =========================================================
-
-app.get(
-    "/api/status",
-    (
-        req,
-        res
-    ) => {
-
-        res.json({
-
-            projeto:
-                "Sentinela2",
-
-            status:
-                "online",
-
-            servidor:
-                "Render",
-
-            porta:
-                PORT,
-
-            horario:
-                agora()
+          triagem
 
         });
 
     }
+
+    catch (erro) {
+
+      console.error(
+        erro
+      );
+
+      res.status(500)
+        .json({
+
+          erro:
+            "Erro ao concluir atendimento."
+
+        });
+
+    }
+
+  }
 );
+
+
+// =========================================================
+// FILA MÉDICA
+// SOMENTE MÉDICO E ADMINISTRADOR
+// =========================================================
+
+app.get(
+  "/fila-medica",
+
+  verificarPermissao([
+    "administrador",
+    "medico"
+  ]),
+
+  (
+    req,
+    res
+  ) => {
+
+    try {
+
+      const db =
+        readDB();
+
+
+      const fila =
+        db.pacientes
+
+          .filter(
+
+            paciente =>
+              paciente.status ===
+              "aguardando_medico"
+
+          )
+
+          .map(
+
+            paciente => {
+
+              const triagem =
+                db.triagens.find(
+
+                  t =>
+                    t.id ==
+                    paciente.triagemId
+
+                ) || null;
+
+
+              return {
+
+                ...paciente,
+
+                triagem,
+
+                sintomas:
+                  triagem
+                    ? (
+                      triagem.sintomas ||
+                      triagem.sintoma ||
+                      ""
+                    )
+                    : "",
+
+                temperatura:
+                  triagem
+                    ? triagem.temperatura
+                    : null,
+
+                alergia:
+                  triagem
+                    ? triagem.alergia
+                    : "",
+
+                observacao:
+                  triagem
+                    ? triagem.observacao
+                    : "",
+
+                risco:
+                  triagem
+                    ? triagem.risco
+                    : ""
+
+              };
+
+            }
+
+          )
+
+          .sort(
+
+            (
+              a,
+              b
+            ) =>
+              a.id -
+              b.id
+
+          );
+
+
+      res.json(
+        fila
+      );
+
+
+    } catch (erro) {
+
+      console.error(
+        "ERRO NA FILA MÉDICA:",
+        erro
+      );
+
+
+      res
+        .status(500)
+        .json({
+
+          erro:
+            "Erro ao carregar fila médica."
+
+        });
+
+    }
+
+  }
+);
+
+// =========================================================
+// CONSULTA MÉDICA
+// SOMENTE MÉDICO
+// =========================================================
+
+app.post(
+  "/consulta",
+  verificarPermissao([
+    "administrador",
+    "medico"
+  ]),
+  (
+    req,
+    res
+  ) => {
+
+    try {
+
+      const db =
+        readDB();
+
+      const {
+        pacienteId,
+        triagemId,
+        paciente: nomePaciente,
+        diagnostico,
+        medicacao,
+        obs
+      } = req.body;
+
+      if (
+        !diagnostico ||
+        !medicacao
+      ) {
+
+        return res
+          .status(400)
+          .json({
+
+            erro:
+              "Diagnóstico e medicação são obrigatórios."
+
+          });
+
+      }
+
+      let paciente =
+        null;
+
+      if (
+        pacienteId
+      ) {
+
+        paciente =
+          db.pacientes.find(
+
+            p =>
+              p.id ==
+              pacienteId
+
+          );
+
+      }
+
+      if (
+        !paciente &&
+        nomePaciente
+      ) {
+
+        paciente =
+          db.pacientes.find(
+
+            p =>
+              p.nome ===
+              nomePaciente
+
+          );
+
+      }
+
+      if (!paciente) {
+
+        return res
+          .status(404)
+          .json({
+
+            erro:
+              "Paciente não encontrado."
+
+          });
+
+      }
+
+      let triagem =
+        null;
+
+      if (
+        triagemId
+      ) {
+
+        triagem =
+          db.triagens.find(
+
+            t =>
+              t.id ==
+              triagemId
+
+          );
+
+      }
+
+      if (
+        !triagem &&
+        paciente.triagemId
+      ) {
+
+        triagem =
+          db.triagens.find(
+
+            t =>
+              t.id ==
+              paciente.triagemId
+
+          );
+
+      }
+
+      const consulta = {
+
+        id:
+          Date.now(),
+
+        pacienteId:
+          paciente.id,
+
+        paciente:
+          paciente.nome,
+
+        prontuario:
+          paciente.prontuario,
+
+        triagemId:
+          triagem
+            ? triagem.id
+            : null,
+
+        diagnostico,
+
+        medicacao,
+
+        obs:
+          obs ||
+          "",
+
+        medico:
+          req.headers.usuario ||
+          "sistema",
+
+        criadoEm:
+          agora()
+
+      };
+
+      db.consultas.push(
+        consulta
+      );
+
+      if (
+        triagem
+      ) {
+
+        triagem.status =
+          "atendido";
+
+        triagem.atendidoEm =
+          agora();
+
+      }
+
+      paciente.status =
+        "atendido";
+
+      paciente.atualizadoEm =
+        agora();
+
+      writeDB(
+        db
+      );
+
+      registrarHistorico(
+
+        `Consulta registrada: ${paciente.nome}`,
+
+        req.headers.usuario ||
+        "sistema"
+
+      );
+
+      res.status(201)
+        .json({
+
+          mensagem:
+            "Consulta salva com sucesso.",
+
+          consulta
+
+        });
+
+    }
+
+    catch (erro) {
+
+      console.error(
+        erro
+      );
+
+      res.status(500)
+        .json({
+
+          erro:
+            "Erro ao salvar consulta."
+
+        });
+
+    }
+
+  }
+);
+
+
+// =========================================================
+// MEDICAÇÕES
+// SOMENTE MEDICAMENTOS E MÉDICO
+// =========================================================
+
+app.get(
+  "/lista-medicacoes",
+  verificarPermissao([
+    "administrador",
+    "medico",
+    "medicacoes"
+  ]),
+  (
+    req,
+    res
+  ) => {
+
+    const db =
+      readDB();
+
+    res.json(
+      db.medicamentos
+    );
+
+  }
+);
+
+
+// =========================================================
+// PRESCRIÇÕES
+// MEDICAMENTOS
+// =========================================================
+
+app.get(
+  "/medicacoes",
+  verificarPermissao([
+    "administrador",
+    "medicacoes"
+  ]),
+  (
+    req,
+    res
+  ) => {
+
+    const db =
+      readDB();
+
+    const consultas =
+      db.consultas || [];
+
+    res.json(
+      consultas
+    );
+
+  }
+);
+
+
+// =========================================================
+// HISTÓRICO
+// SOMENTE ADMINISTRADOR
+// =========================================================
+
+app.get(
+  "/historico",
+  verificarPermissao([
+    "administrador"
+  ]),
+  (
+    req,
+    res
+  ) => {
+
+    const db =
+      readDB();
+
+    res.json(
+      db.historico
+    );
+
+  }
+);
+
+
+app.delete(
+  "/historico",
+  verificarPermissao([
+    "administrador"
+  ]),
+  (
+    req,
+    res
+  ) => {
+
+    const db =
+      readDB();
+
+    db.historico =
+      [];
+
+    writeDB(
+      db
+    );
+
+    res.json({
+
+      mensagem:
+        "Histórico limpo com sucesso."
+
+    });
+
+  }
+);
+
+
+// =========================================================
+// ROTA NÃO ENCONTRADA
+// =========================================================
+
+app.use(
+  (
+    req,
+    res
+  ) => {
+
+    res.status(404)
+      .json({
+
+        erro:
+          "Rota não encontrada."
+
+      });
+
+  }
+);
+
 
 // =========================================================
 // ERROS DO MULTER
@@ -2649,77 +2235,50 @@ app.get(
 
 app.use(
 
-    (
-        err,
-        req,
-        res,
-        next
-    ) => {
+  (
+    err,
+    req,
+    res,
+    next
+  ) => {
 
-        if (
-            err instanceof
-            multer.MulterError
-        ) {
+    if (
+      err instanceof
+      multer.MulterError
+    ) {
 
-            return res
-                .status(400)
-                .json({
+      return res
+        .status(400)
+        .json({
 
-                    erro:
-                        err.message
+          erro:
+            err.message
 
-                });
-
-        }
-
-        if (err) {
-
-            console.error(
-                "ERRO:",
-                err
-            );
-
-            return res
-                .status(400)
-                .json({
-
-                    erro:
-                        err.message ||
-                        "Erro na requisição."
-
-                });
-
-        }
-
-        next();
+        });
 
     }
 
-);
+    if (
+      err
+    ) {
 
-// =========================================================
-// ROTA NÃO ENCONTRADA
-// =========================================================
+      return res
+        .status(400)
+        .json({
 
-app.use(
+          erro:
+            err.message
 
-    (
-        req,
-        res
-    ) => {
-
-        res
-            .status(404)
-            .json({
-
-                erro:
-                    "Rota não encontrada."
-
-            });
+        });
 
     }
 
+    next();
+
+  }
+
 );
+
 
 // =========================================================
 // INICIAR SERVIDOR
@@ -2727,59 +2286,448 @@ app.use(
 
 async function iniciarServidor() {
 
-    try {
+  try {
 
-        await criarAdministradorInicial();
+    await criarAdministradorInicial();
 
-        app.listen(
+    app.listen(
+      PORT,
+      () => {
 
-            PORT,
-
-            "0.0.0.0",
-
-            () => {
-
-                console.log("");
-
-                console.log(
-                    "========================================"
-                );
-
-                console.log(
-                    "🏥 PROJETO SENTINELA"
-                );
-
-                console.log(
-                    "Servidor iniciado com sucesso!"
-                );
-
-                console.log(
-                    `Porta: ${PORT}`
-                );
-
-                console.log(
-                    "========================================"
-                );
-
-                console.log("");
-
-            }
-
+        console.log("");
+        console.log(
+          "========================================"
         );
-
-    }
-
-    catch (erro) {
-
-        console.error(
-            "ERRO AO INICIAR SERVIDOR:",
-            erro
+        console.log(
+          "🏥 PROJETO SENTINELA"
         );
+        console.log(
+          "Servidor iniciado com sucesso!"
+        );
+        console.log(
+          "http://localhost:" +
+          PORT
+        );
+        console.log(
+          "========================================"
+        );
+        console.log("");
 
-        process.exit(1);
+      }
+    );
 
-    }
+  }
+
+  catch (erro) {
+
+    console.error(
+      "ERRO AO INICIAR SERVIDOR:",
+      erro
+    );
+
+  }
 
 }
 
 iniciarServidor();
+
+// =========================================================
+// PROJETO SENTINELA
+// JS GERAL
+// =========================================================
+
+const API =
+  "http://localhost:3000";
+
+
+// =========================================================
+// USUÁRIO LOGADO
+// =========================================================
+
+function obterUsuario() {
+
+  try {
+
+    const dados =
+      localStorage.getItem(
+        "usuario"
+      );
+
+    if (!dados) {
+      return null;
+    }
+
+    return JSON.parse(
+      dados
+    );
+
+  }
+
+  catch (erro) {
+
+    console.error(
+      erro
+    );
+
+    return null;
+
+  }
+
+}
+
+
+// =========================================================
+// VERIFICAR ACESSO À PÁGINA
+// =========================================================
+
+function protegerPagina(
+  cargosPermitidos
+) {
+
+  const usuario =
+    obterUsuario();
+
+  if (!usuario) {
+
+    window.location.href =
+      "index.html";
+
+    return false;
+
+  }
+
+  if (
+    !cargosPermitidos.includes(
+      usuario.tipo
+    )
+  ) {
+
+    alert(
+      "Você não possui permissão para acessar esta área."
+    );
+
+    redirecionarUsuario(
+      usuario.tipo
+    );
+
+    return false;
+
+  }
+
+  return true;
+
+}
+
+
+// =========================================================
+// REDIRECIONAMENTO
+// =========================================================
+
+function redirecionarUsuario(
+  tipo
+) {
+
+  switch (
+  tipo
+  ) {
+
+    case "triagem":
+
+      window.location.href =
+        "triagem.html";
+
+      break;
+
+
+    case "atendimento":
+
+      window.location.href =
+        "atendimento.html";
+
+      break;
+
+
+    case "medico":
+
+      window.location.href =
+        "medico.html";
+
+      break;
+
+
+    case "medicacoes":
+
+      window.location.href =
+        "medicacoes.html";
+
+      break;
+
+
+    case "administrador":
+
+      window.location.href =
+        "atendimento.html";
+
+      break;
+
+
+    default:
+
+      localStorage.removeItem(
+        "usuario"
+      );
+
+      window.location.href =
+        "index.html";
+
+      break;
+
+  }
+
+}
+
+
+// =========================================================
+// FETCH PROTEGIDO
+// =========================================================
+
+async function apiFetch(
+  rota,
+  opcoes = {}
+) {
+
+  const usuario =
+    obterUsuario();
+
+  if (!usuario) {
+
+    window.location.href =
+      "index.html";
+
+    throw new Error(
+      "Usuário não autenticado."
+    );
+
+  }
+
+  const headers =
+    opcoes.headers || {};
+
+  headers.tipo =
+    usuario.tipo;
+
+  headers.usuario =
+    usuario.usuario;
+
+  const resposta =
+    await fetch(
+
+      API +
+      rota,
+
+      {
+
+        ...opcoes,
+
+        headers
+
+      }
+
+    );
+
+  let dados;
+
+  try {
+
+    dados =
+      await resposta.json();
+
+  }
+
+  catch (erro) {
+
+    dados = {};
+
+  }
+
+  if (
+    !resposta.ok
+  ) {
+
+    throw new Error(
+
+      dados.erro ||
+      "Erro na comunicação com o servidor."
+
+    );
+
+  }
+
+  return dados;
+
+}
+
+
+// =========================================================
+// SAIR
+// =========================================================
+
+function sair() {
+
+  localStorage.removeItem(
+    "usuario"
+  );
+
+  window.location.href =
+    "index.html";
+
+}
+
+
+// =========================================================
+// ESCONDER LINKS QUE O USUÁRIO NÃO PODE USAR
+// =========================================================
+
+function configurarMenu() {
+
+  const usuario =
+    obterUsuario();
+
+  if (!usuario) {
+    return;
+  }
+
+  const links =
+    document.querySelectorAll(
+      ".menu a"
+    );
+
+  links.forEach(
+    link => {
+
+      const destino =
+        link
+          .getAttribute(
+            "href"
+          );
+
+      if (
+        usuario.tipo ===
+        "administrador"
+      ) {
+
+        return;
+
+      }
+
+      if (
+        usuario.tipo ===
+        "triagem" &&
+        destino !==
+        "triagem.html"
+      ) {
+
+        link.style.display =
+          "none";
+
+      }
+
+      if (
+        usuario.tipo ===
+        "atendimento" &&
+        destino !==
+        "atendimento.html"
+      ) {
+
+        link.style.display =
+          "none";
+
+      }
+
+      if (
+        usuario.tipo ===
+        "medico" &&
+        destino !==
+        "medico.html"
+      ) {
+
+        link.style.display =
+          "none";
+
+      }
+
+      if (
+        usuario.tipo ===
+        "medicacoes" &&
+        destino !==
+        "medicacoes.html"
+      ) {
+
+        link.style.display =
+          "none";
+
+      }
+
+    }
+  );
+
+}
+
+
+// =========================================================
+// MOSTRAR USUÁRIO
+// =========================================================
+
+function mostrarUsuario() {
+
+  const usuario =
+    obterUsuario();
+
+  const elementos =
+    document.querySelectorAll(
+      ".usuario"
+    );
+
+  if (!usuario) {
+    return;
+  }
+
+  elementos.forEach(
+    elemento => {
+
+      elemento.textContent =
+        usuario.nome ||
+        usuario.usuario;
+
+    }
+  );
+
+}
+
+app.listen(
+  PORT,
+  () => {
+
+    console.log(
+      "========================================"
+    );
+
+    console.log(
+      "🏥 PROJETO SENTINELA"
+    );
+
+    console.log(
+      "Servidor iniciado com sucesso!"
+    );
+
+    console.log(
+      "🌐 http://localhost:" +
+      PORT
+    );
+
+    console.log(
+      "========================================"
+    );
+
+  }
+);

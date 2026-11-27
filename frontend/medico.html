@@ -1,30 +1,23 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-
     <meta charset="UTF-8">
-
     <meta
         name="viewport"
         content="width=device-width, initial-scale=1.0"
     >
-
     <title>Hospital São Bento | Médico</title>
-
     <link
         rel="stylesheet"
-        href="css/GLOBAL.css"
+        href="/frontend/css/GLOBAL.css"
     >
-
     <link
         rel="stylesheet"
-        href="css/layout.css"
+        href="/frontend/css/layout.css"
     >
-
     <link
         rel="stylesheet"
-        href="css/medico.css"
+        href="/frontend/css/medico.css"
     >
     <style>
         .btn-tv{
@@ -69,36 +62,26 @@
             border-radius: 4px;
         }
     </style>
-
 </head>
-
-
 <body>
-
     <!-- Painel medico-->
-
  <div class="container">
-
         <div style="
             display:flex;
             justify-content:space-between;
             align-items:center;
             margin-bottom:20px;
         ">
-
             <h2 style="margin:0;">
                 🩺Médico
             </h2>
-
             <button
                 class="btn-abrir-tv"
                 onclick="window.open('tv.html','_blank')"
             >
                 📺 Abrir Tela da TV
             </button>
-
         </div>
-
         <!-- Campo criado para informar o consultório e chamar o paciente na TV-->
          <div class="consultorio-input">
             <label>Meu Consultório?:</label>
@@ -108,102 +91,62 @@
             </span>
          </div>
 
-
-
-
 <!-- =====================================================
      CONTEÚDO
 ===================================================== -->
-
 <div class="main">
-
-
     <!-- =================================================
          TOPO
     ================================================= -->
-
     <div class="topbar">
-
         <h2>Painel Médico</h2>
-
         <div class="usuario">
-
             👨‍⚕️ Médico
-
         </div>
-
     </div>
-
-
     <!-- =================================================
          CONTEÚDO
     ================================================= -->
-
     <div class="content">
-
-
         <!-- =================================================
              FILA MÉDICA
         ================================================= -->
-
         <div class="card">
-
             <h3>
                 Pacientes aguardando atendimento médico
             </h3>
-
-
             <div id="filaMedica">
-
                 <p>
                     Carregando fila médica...
                 </p>
-
             </div>
-
         </div>
-
-
         <br>
-
-
         <!-- =================================================
              CONSULTA MÉDICA
         ================================================= -->
-
         <div class="card">
-
             <h3>
                 Consulta Médica
             </h3>
-
-
             <input
                 type="hidden"
                 id="pacienteId"
             >
-
-
             <input
                 type="hidden"
                 id="triagemId"
             >
-
-
             <input
                 id="paciente"
                 placeholder="Paciente"
                 readonly
             >
-
-
            <input 
                 id="prontuario"
                 placeholder="Prontuário"
                 readonly
             >
-
-
 
             
             <input
@@ -211,64 +154,39 @@
                 placeholder="Diagnóstico"
                 >
             
-
-
             <select id="medicacao">
-
                 <option value="">
                     Selecione uma medicação
                 </option>
-
             </select>
-
-
             <textarea>
                 id="obs"
                 placeholder="Observações"
             </textarea>
-
-
             <button
                 type="button"
                 onclick="salvarConsulta()"
             >
                 Salvar Consulta
             </button>
-
-
             <div id="resultado"></div>
-
         </div>
-
-
     </div>
-
 </div>
-
-
 <!-- =====================================================
      JAVASCRIPT
 ===================================================== -->
-
 <script>
-
-
 let pacientes = [];
-
-
 // =====================================================
 // CARREGAR FILA MÉDICA
 // =====================================================
-
 async function carregarFilaMedica() {
-
     const div =
         document.getElementById(
             "filaMedica"
         );
-
     try {
-
         const resposta =
             await fetch(
                 "http://localhost:3000/fila-medica",
@@ -276,63 +194,39 @@ async function carregarFilaMedica() {
                     headers: obterHeaders()
                 }
             );
-
-
         const data =
             await resposta.json();
-
-
         if (!resposta.ok) {
-
             throw new Error(
                 data.erro ||
                 "Erro ao carregar fila médica."
             );
-
         }
-
-
         pacientes = data;
-
-
         div.innerHTML = "";
-
-
         if (
             pacientes.length === 0
         ) {
-
             div.innerHTML = `
                 <p>
                     Nenhum paciente aguardando atendimento médico.
                 </p>
             `;
-
             return;
-
         }
-
-
         pacientes.forEach(
             (paciente, indice) => {
-
                 const triagem =
                     paciente.triagem || {};
-
-
                 div.innerHTML += `
-
                     <div class="card paciente">
-
                         <h3>
                             ${paciente.nome || "--"}
                         </h3>
-
                         <p>
                             <b>Prontuário:</b>
                             ${paciente.prontuario || "--"}
                         </p>
-
                         <p>
                             <b>Sintoma:</b>
                             ${
@@ -341,7 +235,6 @@ async function carregarFilaMedica() {
                                 "--"
                             }
                         </p>
-
                         <p>
                             <b>Temperatura:</b>
                             ${
@@ -351,7 +244,6 @@ async function carregarFilaMedica() {
                             }
                             °C
                         </p>
-
                         <p>
                             <b>Alergia:</b>
                             ${
@@ -360,7 +252,6 @@ async function carregarFilaMedica() {
                                 "Não informada"
                             }
                         </p>
-
                         <p>
                             <b>Risco:</b>
                             ${
@@ -369,7 +260,6 @@ async function carregarFilaMedica() {
                                 "--"
                             }
                         </p>
-
                         <p>
                             <b>Observação:</b>
                             ${
@@ -378,111 +268,72 @@ async function carregarFilaMedica() {
                                 "Nenhuma"
                             }
                         </p>
-
                         <button
                             type="button"
                             onclick="selecionarPaciente(${indice})"
                         >
                             Atender
                         </button>
-
                     </div>
-
                 `;
-
             }
         );
-
-
     } catch (erro) {
-
         console.error(
             "ERRO NA FILA MÉDICA:",
             erro
         );
-
-
         div.innerHTML = `
             <p>
                 Erro ao carregar a fila médica.
             </p>
         `;
-
     }
-
 }
-
-
 // =====================================================
 // SELECIONAR PACIENTE
 // =====================================================
-
 function selecionarPaciente(indice) {
-
     const paciente =
         pacientes[indice];
-
-
     if (!paciente) {
-
         return;
-
     }
-
-
     const triagem =
         paciente.triagem || {};
-
-
     document
         .getElementById("pacienteId")
         .value =
         paciente.id || "";
-
-
     document
         .getElementById("triagemId")
         .value =
         paciente.triagemId ||
         triagem.id ||
         "";
-
-
     document
         .getElementById("paciente")
         .value =
         paciente.nome || "";
-
-
     document
         .getElementById("prontuario")
         .value =
         paciente.prontuario || "";
-
-
     document
         .getElementById("obs")
         .value =
         paciente.observacao ||
         triagem.observacao ||
         "";
-
-
     document
         .getElementById("diagnostico")
         .focus();
-
 }
-
-
 // =====================================================
 // CARREGAR MEDICAÇÕES
 // =====================================================
-
 async function carregarMedicacoes() {
-
     try {
-
         const resposta =
             await fetch(
                 "http://localhost:3000/lista-medicacoes",
@@ -490,324 +341,197 @@ async function carregarMedicacoes() {
                     headers: obterHeaders()
                 }
             );
-
-
         const lista =
             await resposta.json();
-
-
         if (!resposta.ok) {
-
             throw new Error(
                 lista.erro ||
                 "Erro ao carregar medicamentos."
             );
-
         }
-
-
         const select =
             document.getElementById(
                 "medicacao"
             );
-
-
         select.innerHTML = `
             <option value="">
                 Selecione uma medicação
             </option>
         `;
-
-
         lista.forEach(
             medicamento => {
-
                 const option =
                     document.createElement(
                         "option"
                     );
-
-
                 option.value =
                     medicamento;
-
-
                 option.textContent =
                     medicamento;
-
-
                 select.appendChild(
                     option
                 );
-
             }
         );
-
-
     } catch (erro) {
-
         console.error(
             "ERRO AO CARREGAR MEDICAÇÕES:",
             erro
         );
-
     }
-
 }
-
-
 // =====================================================
 // HEADERS DE AUTORIZAÇÃO
 // =====================================================
-
 function obterHeaders() {
-
     const usuarioSalvo =
         localStorage.getItem(
             "usuario"
         );
-
-
     let usuario = null;
-
-
     try {
-
         usuario =
             JSON.parse(
                 usuarioSalvo
             );
-
     } catch {
-
         usuario = null;
-
     }
-
-
     return {
-
         "Content-Type":
             "application/json",
-
         "tipo":
             usuario?.tipo ||
             "medico",
-
         "usuario":
             usuario?.usuario ||
             usuario?.nome ||
             "medico"
-
     };
-
 }
-
-
 // =====================================================
 // SALVAR CONSULTA
 // =====================================================
-
 async function salvarConsulta() {
-
     const pacienteId =
         document
             .getElementById("pacienteId")
             .value;
-
-
     const triagemId =
         document
             .getElementById("triagemId")
             .value;
-
-
     const paciente =
         document
             .getElementById("paciente")
             .value
             .trim();
-
-
     const diagnostico =
         document
             .getElementById("diagnostico")
             .value
             .trim();
-
-
     const medicacao =
         document
             .getElementById("medicacao")
             .value;
-
-
     const obs =
         document
             .getElementById("obs")
             .value
             .trim();
-
-
     if (!paciente) {
-
         alert(
             "Selecione um paciente da fila médica."
         );
-
         return;
-
     }
-
-
     if (!diagnostico) {
-
         alert(
             "Informe o diagnóstico."
         );
-
         return;
-
     }
-
-
     if (!medicacao) {
-
         alert(
             "Selecione a medicação."
         );
-
         return;
-
     }
-
-
     try {
-
         const resposta =
             await fetch(
                 "http://localhost:3000/consulta",
                 {
-
                     method: "POST",
-
                     headers:
                         obterHeaders(),
-
                     body:
                         JSON.stringify({
-
                             pacienteId:
                                 pacienteId,
-
                             triagemId:
                                 triagemId,
-
                             paciente:
                                 paciente,
-
                             diagnostico:
                                 diagnostico,
-
                             medicacao:
                                 medicacao,
-
                             obs:
                                 obs
-
                         })
-
                 }
             );
-
-
         const data =
             await resposta.json();
-
-
         if (!resposta.ok) {
-
             throw new Error(
                 data.erro ||
                 "Erro ao salvar consulta."
             );
-
         }
-
-
         alert(
             "Consulta salva com sucesso."
         );
-
-
         document
             .getElementById("pacienteId")
             .value = "";
-
-
         document
             .getElementById("triagemId")
             .value = "";
-
-
         document
             .getElementById("paciente")
             .value = "";
-
-
         document
             .getElementById("prontuario")
             .value = "";
-
-
         document
             .getElementById("diagnostico")
             .value = "";
-
-
         document
             .getElementById("medicacao")
             .value = "";
-
-
         document
             .getElementById("obs")
             .value = "";
-
-
         carregarFilaMedica();
-
-
     } catch (erro) {
-
         console.error(
             "ERRO AO SALVAR CONSULTA:",
             erro
         );
-
-
         alert(
             erro.message ||
             "Erro ao salvar consulta."
         );
-
     }
-
 }
-
-
 // =====================================================
 // INICIALIZAÇÃO
 // =====================================================
-
 carregarFilaMedica();
-
 carregarMedicacoes();
-
-
 </script>
-
-
 </body>
-
 </html>

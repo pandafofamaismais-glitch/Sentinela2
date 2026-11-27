@@ -39,7 +39,16 @@
             "tipo": "triagem",
             "nome": "Triagem",
             "criadoEm": "07/08/2026"
+        },
+        {
+            "id": 1793806576451,
+            "usuario": "Yasmin",
+            "senha": "$2b$10$hbEC7zr69fbIpNDXvYRSiuJtRUSTmzxkzbhdX0fc./D6dUASwoQHu",
+            "tipo": "triagem",
+            "nome": "Yasmin",
+            "criadoEm": "04/11/2026, 12:36:16"
         }
+        
     ],
     "pacientes": [],
     "triagens": [],
@@ -176,6 +185,36 @@
             "acao": "Login realizado: triagem",
             "usuario": "triagem",
             "data": "20/08/2026, 11:10:42"
+        },
+        {
+            "id": 1787316629862,
+            "acao": "Login realizado: triagem",
+            "usuario": "triagem",
+            "data": "21/08/2026, 09:50:29"
+        },
+        {
+            "id": 1787316768312,
+            "acao": "Login realizado: triagem",
+            "usuario": "triagem",
+            "data": "21/08/2026, 09:52:48"
+        },
+        {
+            "id": "e7a1e768-b86e-492a-9c50-942f52c817ab",
+            "acao": "Login realizado",
+            "usuario": "triagem",
+            "data": "2026-11-04T15:23:56.993Z"
+        },
+        {
+            "id": 1793806587647,
+            "acao": "Login realizado: Yasmin",
+            "usuario": "Yasmin",
+            "data": "04/11/2026, 12:36:27"
+        },
+        {
+            "id": 1793806646247,
+            "acao": "Login realizado: medico",
+            "usuario": "medico",
+            "data": "04/11/2026, 12:37:26"
         }
     ],
     "medicamentos": [
@@ -185,5 +224,6 @@
         "Amoxicilina",
         "Omeprazol",
         "Loratadina"
-    ]
+    ],
+    "chamadaTV": null
 }
