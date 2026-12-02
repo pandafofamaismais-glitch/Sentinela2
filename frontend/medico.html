@@ -9,15 +9,15 @@
     <title>Hospital São Bento | Médico</title>
     <link
         rel="stylesheet"
-        href="/frontend/css/GLOBAL.css"
+        href="/css/GLOBAL.css"
     >
     <link
         rel="stylesheet"
-        href="/frontend/css/layout.css"
+        href="/css/layout.css"
     >
     <link
         rel="stylesheet"
-        href="/frontend/css/medico.css"
+        href="/css/medico.css"
     >
     <style>
         .btn-tv{
@@ -189,7 +189,7 @@ async function carregarFilaMedica() {
     try {
         const resposta =
             await fetch(
-                "http://localhost:3000/fila-medica",
+                "/fila-medica",
                 {
                     headers: obterHeaders()
                 }
@@ -336,7 +336,7 @@ async function carregarMedicacoes() {
     try {
         const resposta =
             await fetch(
-                "http://localhost:3000/lista-medicacoes",
+                "/lista-medicacoes",
                 {
                     headers: obterHeaders()
                 }
@@ -461,7 +461,7 @@ async function salvarConsulta() {
     try {
         const resposta =
             await fetch(
-                "http://localhost:3000/consulta",
+                "/consulta",
                 {
                     method: "POST",
                     headers:

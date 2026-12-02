@@ -1,0 +1,23 @@
+PROJETO SENTINELA - PUBLICAÇÃO NO RENDER
+
+Correções aplicadas:
+- Corrigidos os caminhos dos arquivos CSS: /css/...
+- O backend agora usa a porta fornecida pelo Render (process.env.PORT).
+- As chamadas da API usam o mesmo domínio do site, em vez de localhost:3000.
+- A pasta imagens é disponibilizada em /imagens.
+- Adicionado o comando npm start na raiz do projeto.
+
+Configuração do serviço Web Service no Render:
+- Root Directory: deixe em branco (raiz do repositório).
+- Build Command: npm install
+- Start Command: npm start
+- Environment: Node
+
+Importante:
+O banco atual é um arquivo backend/db.json. Em hospedagem sem disco persistente,
+os dados podem ser perdidos quando o serviço reiniciar ou for publicado novamente.
+Para manter dados, configure um Persistent Disk no Render e ajuste o caminho do
+banco para esse disco, ou use um banco de dados gerenciado.
+
+Este projeto é uma demonstração escolar. Não utilize dados reais de pacientes
+sem uma revisão de segurança, privacidade e conformidade adequada.

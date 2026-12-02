@@ -13,7 +13,7 @@ const { v4: uuidv4 } = require("uuid");
 
 const app = express();
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 
 // =========================================================
@@ -40,6 +40,9 @@ app.use(
     path.join(__dirname, "../frontend")
   )
 );
+
+// Imagens compartilhadas do projeto (pasta fora do frontend).
+app.use("/imagens", express.static(path.join(__dirname, "../imagens")));
 
 
 // =========================================================
@@ -2305,7 +2308,7 @@ async function iniciarServidor() {
           "Servidor iniciado com sucesso!"
         );
         console.log(
-          "http://localhost:" +
+          "Servidor na porta " +
           PORT
         );
         console.log(
@@ -2337,7 +2340,7 @@ iniciarServidor();
 // =========================================================
 
 const API =
-  "http://localhost:3000";
+  "";
 
 
 // =========================================================

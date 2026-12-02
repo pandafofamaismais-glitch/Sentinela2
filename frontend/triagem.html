@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hospital São Bento | Triagem</title>
-    <link rel="stylesheet" href="/frontend/css/GLOBAL.css">
-    <link rel="stylesheet" href="/frontend/css/layout.css">
-    <link rel="stylesheet" href="/frontend/css/triagem.css">
+    <link rel="stylesheet" href="/css/GLOBAL.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/triagem.css">
     <style>
         .btn-tv {
             background-color: #28a745;
@@ -305,7 +305,7 @@
                     dados.temperatura
                 );
             fetch(
-                "http://localhost:3000/triagem",
+                "/triagem",
                 {
                     method: "POST",
                     headers: {
@@ -361,7 +361,7 @@
         // =====================================================
         function carregarPacientes() {
             fetch(
-                "http://localhost:3000/pacientes"
+                "/pacientes"
             )
             .then(async resposta => {
                 if (!resposta.ok) {
@@ -479,7 +479,7 @@
         // =====================================================
         function chamarNaTV(nome) {
             fetch(
-                "http://localhost:3000/tv/chamar",
+                "/tv/chamar",
                 {
                     method: "POST",
                     headers: {

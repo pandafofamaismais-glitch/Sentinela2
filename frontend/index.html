@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hospital São Bento | Login</title>
-    <link rel="stylesheet" href="/frontend/css/GLOBAL.css">
-    <link rel="stylesheet" href="/frontend/css/layout.css">
-    <link rel="stylesheet" href="/frontend/css/index.css">
+    <link rel="stylesheet" href="/css/GLOBAL.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/index.css">
 </head>
 <body>
     <div class="container">
@@ -80,7 +80,7 @@
                 // =====================================
                 const resposta =
                     await fetch(
-                        "http://localhost:3000/login",
+                        "/login",
                         {
                             method: "POST",
                             headers: {
