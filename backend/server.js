@@ -2706,31 +2706,3 @@ function mostrarUsuario() {
   );
 
 }
-
-app.listen(
-  PORT,
-  () => {
-
-    console.log(
-      "========================================"
-    );
-
-    console.log(
-      "🏥 PROJETO SENTINELA"
-    );
-
-    console.log(
-      "Servidor iniciado com sucesso!"
-    );
-
-    console.log(
-      "🌐 http://localhost:" +
-      PORT
-    );
-
-    console.log(
-      "========================================"
-    );
-
-  }
-);
